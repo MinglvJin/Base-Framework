@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: base-framework-test
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: auto
+  configuration:
+    map-underscore-to-camel-case: true
+
+jwt:
+  secret: dGVzdC1zZWNyZXQtZm9yLWp3dC10ZXN0aW5nLW9ubHktcGxlYXNlLWNoYW5nZS1pbi1wcm9k
+  validity-ms: 86400000
+
+logging:
+  level:
+    com.ander.baseframework: WARN

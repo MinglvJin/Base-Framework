@@ -1,0 +1,2 @@
+com.ander.baseframework.data.config.MyBatisPlusConfig
+com.ander.baseframework.security.config.SecurityConfig
