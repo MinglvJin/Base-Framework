@@ -1,0 +1,47 @@
+# Base Framework
+
+> Spring Boot 4.0 + Java 21 lightweight backend framework with unified response, exception handling, MyBatis-Plus, JWT RBAC auth, tracing, and operation logging.
+
+This project is a reusable infrastructure framework for building Spring Boot 4.0 REST API applications. It provides six core modules — common (Result/Exception), web (global handler), data (MyBatis-Plus), logging (trace/access/audit), security (JWT + RBAC), and an example CRUD module demonstrating all framework features. The framework uses Java 21 Records, Pattern Matching, Virtual Threads, Boot 4.0 AutoConfiguration.imports, and a vertical-slice package structure where business code lives at `com.ander.<app>` alongside the framework at `com.ander.baseframework`.
+
+## Getting Started
+
+- [README.md](README.md): Full project documentation, quick start, API endpoints, architecture
+- [CLAUDE.md](CLAUDE.md): Claude Code instructions — build commands, architecture tree, package layering rules, known gotchas
+
+## Core Source
+
+- [BaseFrameworkApplication.java](src/main/java/com/ander/BaseFrameworkApplication.java): Entry point, @SpringBootApplication scanning com.ander.*
+- [Result.java](src/main/java/com/ander/baseframework/common/result/Result.java): Unified response record with factory methods
+- [ErrorCode.java](src/main/java/com/ander/baseframework/common/exception/ErrorCode.java): Error code interface (code, message, detail)
+- [BusinessException.java](src/main/java/com/ander/baseframework/common/exception/BusinessException.java): Runtime exception holding ErrorCode
+- [GlobalExceptionHandler.java](src/main/java/com/ander/baseframework/web/handler/GlobalExceptionHandler.java): @RestControllerAdvice handling 8 exception types
+- [BaseEntity.java](src/main/java/com/ander/baseframework/data/entity/BaseEntity.java): Abstract entity with id, createTime, updateTime, creatorId
+- [MyBatisPlusConfig.java](src/main/java/com/ander/baseframework/data/config/MyBatisPlusConfig.java): @AutoConfiguration with pagination plugin and @MapperScan
+- [TraceIdFilter.java](src/main/java/com/ander/baseframework/logging/filter/TraceIdFilter.java): MDC traceId generation + X-Trace-Id response header
+- [AccessLogFilter.java](src/main/java/com/ander/baseframework/logging/filter/AccessLogFilter.java): Request method/URI/status/duration logging
+- [OperationLog.java](src/main/java/com/ander/baseframework/logging/annotation/OperationLog.java): @OperationLog annotation for AOP
+- [SecurityConfig.java](src/main/java/com/ander/baseframework/security/config/SecurityConfig.java): Spring Security config — stateless JWT, BCrypt, CSRF disabled
+- [JwtTokenProvider.java](src/main/java/com/ander/baseframework/security/jwt/JwtTokenProvider.java): JWT create/parse/validate with JJWT 0.12.x
+- [JwtAuthenticationFilter.java](src/main/java/com/ander/baseframework/security/filter/JwtAuthenticationFilter.java): Bearer token → SecurityContext
+- [RequirePermission.java](src/main/java/com/ander/baseframework/security/annotation/RequirePermission.java): @RequirePermission annotation for method-level RBAC
+- [UserContext.java](src/main/java/com/ander/baseframework/security/context/UserContext.java): Static helper for current user from SecurityContextHolder
+
+## Example Module
+
+- [ProductController.java](src/main/java/com/ander/example/controller/ProductController.java): Full CRUD + toggle-active with @RequirePermission and @OperationLog
+- [ProductService.java](src/main/java/com/ander/example/service/ProductService.java): Pagination, lambda query, BusinessException, @Transactional
+- [Product.java](src/main/java/com/ander/example/entity/Product.java): Entity extending BaseEntity
+
+## Config
+
+- [application.yml](src/main/resources/application.yml): Shared config — Jackson, MyBatis-Plus, JWT, virtual threads
+- [application-dev.yml](src/main/resources/application-dev.yml): H2 console, SQL init, DEBUG logging, MyBatis SQL stdout
+- [application-prod.yml](src/main/resources/application-prod.yml): MySQL with env vars, INFO logging
+- [AutoConfiguration.imports](src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports): Boot 4.0 auto-configuration registration
+- [schema.sql](src/main/resources/schema.sql): H2 DDL — 5 RBAC tables + example_product table
+- [data.sql](src/main/resources/data.sql): Idempotent seed data — admin user + roles + permissions
+
+## Architecture Notes
+
+Package layering rules: common → web | data | logging → security. common must not depend on siblings. Business code extends the framework by placing modules at com.ander.<appname> (e.g. com.ander.example), inheriting BaseEntity for entities and BaseMapper for mappers, using @RequirePermission for authorization, @OperationLog for auditing, Result<T> for responses, and BusinessException for errors. All framework beans are registered via AutoConfiguration.imports; business beans are discovered via @ComponentScan from the root com.ander package.
