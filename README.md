@@ -22,10 +22,14 @@ git clone <repo-url>
 cd base-framework
 
 # 启动（dev 环境：H2 内存数据库 + DEBUG 日志 + 虚拟线程）
-mvn spring-boot:run
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
-# 运行测试（88 个测试）
+# 运行测试（98 个测试）
 mvn test
+
+# 生产构建（默认无 profile，需配置 JWT_SECRET 等环境变量）
+mvn clean package
+java -jar target/base-framework-*.jar --spring.profiles.active=prod
 ```
 
 启动后访问：
@@ -206,23 +210,25 @@ com.ander
 ### application.yml（共享配置）
 ```yaml
 spring.threads.virtual.enabled: true     # 虚拟线程
-jwt.secret: <your-secret>               # JWT 签名密钥
 jwt.validity-ms: 86400000              # Token 有效期 24h
+# jwt.secret 不在此处配置，由 profile 或环境变量注入
 ```
 
 ### application-dev.yml
 - H2 内存数据库
 - SQL 自动初始化（schema.sql + data.sql）
 - DEBUG 日志 + MyBatis SQL 输出
+- JWT 密钥自动注入（default dev secret，可通过 `JWT_SECRET` 环境变量覆盖）
 
 ### application-prod.yml
 - MySQL（通过 `DB_USERNAME` / `DB_PASSWORD` 环境变量配置）
 - INFO 日志
 - SQL 初始化关闭（建议使用 Flyway 迁移）
+- **必须配置 `JWT_SECRET` 环境变量**，否则启动失败
 
 ## 测试
 
-88 个测试，覆盖：
+98 个测试，覆盖：
 
 | 测试类 | 数量 | 内容 |
 |--------|------|------|
@@ -233,9 +239,10 @@ jwt.validity-ms: 86400000              # Token 有效期 24h
 | `TraceIdFilterTest` | 4 | 链路追踪 |
 | `AccessLogFilterTest` | 3 | 访问日志 |
 | `JwtTokenProviderTest` | 13 | JWT 令牌 |
-| `SecurityIntegrationTest` | 19 | 安全集成（登录 + 权限） |
+| `SecurityIntegrationTest` | 20 | 安全集成（登录 + 权限 + 上下文隔离） |
 | `ProductIntegrationTest` | 11 | 示例模块端到端 |
 | `BaseFrameworkApplicationTests` | 1 | 上下文加载 |
+| `SensitiveDataMaskerTest` | 9 | 请求体脱敏（password/token/secret） |
 
 ```bash
 mvn test                           # 全量

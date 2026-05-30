@@ -30,7 +30,19 @@ public class JwtTokenProvider {
 
     @PostConstruct
     public void init() {
-        byte[] keyBytes = Base64.getDecoder().decode(base64Secret);
+        if (base64Secret == null || base64Secret.isBlank()) {
+            throw new IllegalStateException("jwt.secret must not be empty. Configure JWT_SECRET for production.");
+        }
+        byte[] keyBytes;
+        try {
+            keyBytes = Base64.getDecoder().decode(base64Secret);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("jwt.secret is not a valid Base64-encoded value", e);
+        }
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException(
+                    "jwt.secret must be at least 256 bits after Base64 decoding, got " + keyBytes.length * 8 + " bits");
+        }
         this.key = Keys.hmacShaKeyFor(keyBytes);
     }
 

@@ -30,3 +30,6 @@ build/
 
 ### VS Code ###
 .vscode/
+/CODE_REVIEW_REPORT.md
+/FRAMEWORK_REVIEW_REPORT.md
+/P0_FIX_TECHNICAL_PLAN.md

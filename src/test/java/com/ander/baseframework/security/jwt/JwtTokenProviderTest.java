@@ -132,6 +132,6 @@ class JwtTokenProviderTest {
         String secret = Base64.getEncoder().encodeToString(
                 "this-is-a-test-secret-key-for-jwt!!".getBytes());
         JwtTokenProvider bad = new JwtTokenProvider("!!!not-valid-base64!!!", 3600_000L);
-        assertThatThrownBy(bad::init).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(bad::init).isInstanceOf(IllegalStateException.class);
     }
 }

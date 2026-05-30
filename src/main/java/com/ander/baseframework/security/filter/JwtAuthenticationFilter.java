@@ -11,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -21,7 +20,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
@@ -34,30 +32,38 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
-        String token = extractToken(request);
-        if (token != null && jwtTokenProvider.validateToken(token)) {
-            Claims claims = jwtTokenProvider.parseToken(token);
-            Long userId = Long.valueOf(claims.getSubject());
-            String username = claims.get("username", String.class);
+        boolean contextSet = false;
+        try {
+            String token = extractToken(request);
+            if (token != null && jwtTokenProvider.validateToken(token)) {
+                Claims claims = jwtTokenProvider.parseToken(token);
+                Long userId = Long.valueOf(claims.getSubject());
+                String username = claims.get("username", String.class);
 
-            @SuppressWarnings("unchecked")
-            java.util.List<String> permissionsList = claims.get("permissions", java.util.List.class);
-            Set<String> permissions = permissionsList != null
-                    ? new java.util.HashSet<>(permissionsList)
-                    : Collections.emptySet();
+                @SuppressWarnings("unchecked")
+                List<String> permissionsList = claims.get("permissions", List.class);
+                Set<String> permissions = permissionsList != null
+                        ? new java.util.HashSet<>(permissionsList)
+                        : Collections.emptySet();
 
-            List<SimpleGrantedAuthority> authorities = permissions.stream()
-                    .map(SimpleGrantedAuthority::new)
-                    .collect(Collectors.toList());
+                List<SimpleGrantedAuthority> authorities = permissions.stream()
+                        .map(SimpleGrantedAuthority::new)
+                        .collect(Collectors.toList());
 
-            UserPrincipal principal = new UserPrincipal(userId, username, permissions);
-            UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(principal, null, authorities);
+                UserPrincipal principal = new UserPrincipal(userId, username, permissions);
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(principal, null, authorities);
 
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+                contextSet = true;
+            }
+
+            chain.doFilter(request, response);
+        } finally {
+            if (contextSet) {
+                SecurityContextHolder.clearContext();
+            }
         }
-
-        chain.doFilter(request, response);
     }
 
     private String extractToken(HttpServletRequest request) {

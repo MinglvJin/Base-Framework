@@ -21,6 +21,9 @@ mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
+jwt:
+  secret: ${JWT_SECRET:ZGV2LW9ubHktYmFzZS1mcmFtZXdvcmstand0LXNlY3JldC1tdXN0LW5vdC1iZS11c2VkLWluLXByb2Q=}
+
 logging:
   level:
     com.ander.baseframework: DEBUG

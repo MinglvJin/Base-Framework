@@ -219,4 +219,19 @@ class SecurityIntegrationTest {
                     .andExpect(jsonPath("$.data.token").isNotEmpty());
         }
     }
+
+    // ============ Security Context Leak Test ============
+
+    @Test
+    @Order(20)
+    void authenticatedRequest_shouldNotLeakContextToNextRequest() throws Exception {
+        // First request with valid token
+        mockMvc.perform(get("/api/test/protected")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+
+        // Second request without token should still be forbidden
+        mockMvc.perform(get("/api/test/protected"))
+                .andExpect(status().isForbidden());
+    }
 }

@@ -4,8 +4,6 @@ spring:
   threads:
     virtual:
       enabled: true
-  profiles:
-    active: dev
   jackson:
     default-property-inclusion: non_null
 
@@ -17,5 +15,4 @@ mybatis-plus:
     map-underscore-to-camel-case: true
 
 jwt:
-  secret: bUOVRFg1YPYKgO47bGEhS0ux3uemWNv+BMAVDLkpp8E=
   validity-ms: 86400000
